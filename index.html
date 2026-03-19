@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full-Stack App (Student Build)</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="not-authenticated">
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <span class="nav-brand" onclick="navigateTo('#/')">⬡ Full-Stack App</span>
+  <div class="nav-links">
+    <button class="role-logged-out" onclick="navigateTo('#/login')">Login</button>
+    <button class="role-logged-out" onclick="navigateTo('#/register')" style="color:var(--accent);font-weight:500">Register</button>
+
+    <div class="dropdown role-logged-in" id="user-dropdown">
+      <button class="dropdown-trigger" onclick="toggleDropdown(event)">
+        <span id="nav-username">User</span> ▾
+      </button>
+      <div class="dropdown-menu">
+        <div class="dropdown-username" id="nav-email"></div>
+        <button onclick="go('#/profile')">Profile</button>
+        <button onclick="go('#/requests')">My Requests</button>
+        <button class="role-admin" onclick="go('#/employees')">Employees</button>
+        <button class="role-admin" onclick="go('#/accounts')">Accounts</button>
+        <button class="role-admin" onclick="go('#/departments')">Departments</button>
+        <button onclick="logout()" style="color:var(--danger)">Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ TOASTS ═══ -->
+<div id="toast-container"></div>
+
+<!-- ═══ MODAL: Account ═══ -->
+<div class="modal-overlay" id="modal-account">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-account-title">Add Account</h3>
+      <button class="modal-close" onclick="closeModal('modal-account')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="two-col">
+        <div class="form-group">
+          <label>First Name</label>
+          <input id="ma-first" placeholder="Jane" />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input id="ma-last" placeholder="Doe" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="ma-email" type="email" placeholder="jane@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="ma-pw" type="password" placeholder="min 6 chars" />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="ma-role">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="ma-verified" />
+        <label for="ma-verified" style="text-transform:none;letter-spacing:0;font-size:0.875rem;color:var(--text)">Verified</label>
+      </div>
+      <div id="ma-error" class="alert alert-danger" style="display:none;margin-top:1rem"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-account')">Cancel</button>
+      <button class="btn btn-primary"   onclick="saveAccount()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Employee ═══ -->
+<div class="modal-overlay" id="modal-employee">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-emp-title">Add Employee</h3>
+      <button class="modal-close" onclick="closeModal('modal-employee')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Employee ID</label>
+        <input id="me-id" placeholder="EMP-001" />
+      </div>
+      <div class="form-group">
+        <label>User Email</label>
+        <input id="me-email" placeholder="must match an existing account" />
+      </div>
+      <div class="form-group">
+        <label>Position</label>
+        <input id="me-position" placeholder="e.g. Senior Developer" />
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select id="me-dept"></select>
+      </div>
+      <div class="form-group">
+        <label>Hire Date</label>
+        <input id="me-hire" type="date" />
+      </div>
+      <div id="me-error" class="alert alert-danger" style="display:none;margin-top:1rem"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-employee')">Cancel</button>
+      <button class="btn btn-primary"   onclick="saveEmployee()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL: Request ═══ -->
+<div class="modal-overlay" id="modal-request">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>New Request</h3>
+      <button class="modal-close" onclick="closeModal('modal-request')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="req-type">
+          <option value="Equipment">Equipment</option>
+          <option value="Leave">Leave</option>
+          <option value="Resources">Resources</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Items</label>
+        <div id="req-items" class="req-items-group"></div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:0.5rem" onclick="addRequestItem()">+ Add item</button>
+      </div>
+      <div id="req-error" class="alert alert-danger" style="display:none;margin-top:1rem"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-request')">Cancel</button>
+      <button class="btn btn-primary"   onclick="submitRequest()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<main>
+
+  <!-- HOME -->
+  <section id="home-page" class="page">
+    <div class="hero">
+      <div class="hero-title">Your workspace,<br><em style="color:var(--accent);font-style:italic">built from scratch.</em></div>
+      <p class="hero-sub">A role-based single-page application — registration, authentication, admin controls, and request management.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary role-logged-out"  onclick="navigateTo('#/register')">Get started</button>
+        <button class="btn btn-secondary role-logged-out" onclick="navigateTo('#/login')">Sign in</button>
+        <button class="btn btn-primary role-logged-in"   onclick="navigateTo('#/profile')">Go to profile →</button>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <div class="feature-title">Auth Flow</div>
+        <div class="feature-desc">Register, verify email, and log in with persisted sessions.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👥</div>
+        <div class="feature-title">Role Management</div>
+        <div class="feature-desc">Admin and user roles with protected routes and UI gating.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <div class="feature-title">Request Tracking</div>
+        <div class="feature-desc">Submit equipment, leave, and resource requests with status badges.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register-page" class="page">
+    <div class="page-title">Create account</div>
+    <div class="page-subtitle">Already have one? <a href="#" onclick="navigateTo('#/login')">Sign in</a></div>
+    <div class="form-card">
+      <div class="two-col">
+        <div class="form-group"><label>First Name</label><input id="reg-first" placeholder="Jane" /></div>
+        <div class="form-group"><label>Last Name</label><input id="reg-last" placeholder="Doe" /></div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="reg-email" type="email" placeholder="jane@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="reg-pw" type="password" placeholder="at least 6 characters" onkeydown="if(event.key==='Enter')register()" />
+        <div class="hint">Minimum 6 characters</div>
+      </div>
+      <div id="reg-error" class="alert alert-danger" style="display:none"></div>
+      <button class="btn btn-primary btn-full" onclick="register()">Create account</button>
+    </div>
+  </section>
+
+  <!-- VERIFY EMAIL -->
+  <section id="verify-email-page" class="page">
+    <div class="page-title">Check your inbox</div>
+    <div class="page-subtitle">We sent a verification link to your email address.</div>
+    <div class="verify-box">
+      <div style="font-size:0.875rem;color:var(--text-muted)">Verification sent to</div>
+      <div class="verify-email-display" id="verify-email-display">—</div>
+      <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:1.25rem">In a real app, you'd click a link in the email. For this prototype, simulate it below.</p>
+      <button class="btn btn-primary" onclick="simulateVerify()">✅ Simulate Email Verification</button>
+      <div id="verify-error" class="alert alert-danger" style="display:none;margin-top:1rem"></div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login-page" class="page">
+    <div class="page-title">Welcome back</div>
+    <div class="page-subtitle">No account? <a href="#" onclick="navigateTo('#/register')">Register</a></div>
+    <div class="form-card">
+      <div class="form-group">
+        <label>Email</label>
+        <input id="login-email" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="login-pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()" />
+      </div>
+      <div class="alert alert-info" style="font-size:0.8rem;margin-bottom:1.25rem">
+        <strong>Demo admin:</strong> <span class="mono">admin@example.com</span> / <span class="mono">Password123!</span>
+      </div>
+      <div id="login-error" class="alert alert-danger" style="display:none"></div>
+      <button class="btn btn-primary btn-full" onclick="login()">Sign in</button>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile-page" class="page">
+    <div class="page-title">Profile</div>
+    <div id="profile-content"></div>
+  </section>
+
+  <!-- EMPLOYEES (admin only) -->
+  <section id="employees-page" class="page role-admin">
+    <div class="section-header">
+      <h2>Employees</h2>
+      <button class="btn btn-primary btn-sm" onclick="openAddEmployee()">+ Add Employee</button>
+    </div>
+    <div id="employees-table"></div>
+  </section>
+
+  <!-- DEPARTMENTS (admin only) -->
+  <section id="departments-page" class="page role-admin">
+    <div class="section-header">
+      <h2>Departments</h2>
+      <button class="btn btn-primary btn-sm" onclick="showToast('Add Department — not implemented yet','info')">+ Add Department</button>
+    </div>
+    <div id="departments-table"></div>
+  </section>
+
+  <!-- ACCOUNTS (admin only) -->
+  <section id="accounts-page" class="page role-admin">
+    <div class="section-header">
+      <h2>Accounts</h2>
+      <button class="btn btn-primary btn-sm" onclick="openAddAccount()">+ Add Account</button>
+    </div>
+    <div id="accounts-table"></div>
+  </section>
+
+  <!-- REQUESTS -->
+  <section id="requests-page" class="page">
+    <div class="section-header">
+      <h2>My Requests</h2>
+      <button class="btn btn-primary btn-sm" onclick="openNewRequest()">+ New Request</button>
+    </div>
+    <div id="requests-table"></div>
+  </section>
+
+</main>
+
+<!-- JavaScript — loaded at end of body so DOM is ready -->
+<script src="script.js"></script>
+</body>
+</html>
