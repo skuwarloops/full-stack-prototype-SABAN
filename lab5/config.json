@@ -1,0 +1,23 @@
+{
+  "development": {
+    "username": "root",
+    "password": "09924982084",
+    "database": "user_db",
+    "host": "localhost",
+    "dialect": "mysql"
+  },
+  "test": {
+    "username": "root",
+    "password": "09924982084",
+    "database": "user_db_test",
+    "host": "localhost",
+    "dialect": "mysql"
+  },
+  "production": {
+    "username": "root",
+    "password": "09924982084",
+    "database": "user_db_prod",
+    "host": "localhost",
+    "dialect": "mysql"
+  }
+}

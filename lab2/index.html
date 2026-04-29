@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Full-Stack App (Student Build)</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="not-authenticated">
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <span class="nav-brand" onclick="navigateTo('#/')">⬡ Full-Stack App</span>
+  <div class="nav-links">
+    <button class="role-logged-out" onclick="navigateTo('#/login')">Login</button>
+    <button class="role-logged-out" onclick="navigateTo('#/register')" style="color:var(--accent);font-weight:500">Register</button>
+
+    <div class="dropdown role-logged-in" id="user-dropdown">
+      <button class="dropdown-trigger" onclick="toggleDropdown(event)">
+        <span id="nav-username">User</span> ▾
+      </button>
+      <div class="dropdown-menu">
+        <div class="dropdown-username" id="nav-email"></div>
+        <button onclick="go('#/profile')">Profile</button>
+        <button class="role-admin" onclick="go('#/users')">Users</button>
+        <button onclick="logout()" style="color:var(--danger)">Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ TOASTS ═══ -->
+<div id="toast-container"></div>
+
+<!-- ═══ MODAL: User Add/Edit ═══ -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-user-title">Add User</h3>
+      <button class="modal-close" onclick="closeModal('modal-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="mu-id" />
+      <div class="two-col">
+        <div class="form-group">
+          <label>Title</label>
+          <select id="mu-title">
+            <option value="">—</option>
+            <option value="Mr">Mr</option>
+            <option value="Mrs">Mrs</option>
+            <option value="Ms">Ms</option>
+            <option value="Dr">Dr</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>First Name</label>
+          <input id="mu-first" placeholder="Jane" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input id="mu-last" placeholder="Doe" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="mu-email" type="email" placeholder="jane@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="mu-role">
+          <option value="User">User</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group" id="mu-pw-group">
+        <label id="mu-pw-label">Password (min 6 chars)</label>
+        <input id="mu-pw" type="password" placeholder="min 6 characters" />
+      </div>
+      <div class="form-group" id="mu-conf-group">
+        <label id="mu-conf-label">Confirm Password</label>
+        <input id="mu-conf" type="password" placeholder="repeat password" />
+      </div>
+      <div id="mu-error" class="alert alert-danger" style="display:none;margin-top:1rem"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-user')">Cancel</button>
+      <button class="btn btn-primary"   onclick="saveUser()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<main>
+
+  <!-- HOME -->
+  <section id="home-page" class="page">
+    <div class="hero">
+      <div class="hero-title">Your workspace,<br><em style="color:var(--accent);font-style:italic">built from scratch.</em></div>
+      <p class="hero-sub">A role-based single-page application connected to a real Node.js + MySQL backend.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary role-logged-out"   onclick="navigateTo('#/register')">Get started</button>
+        <button class="btn btn-secondary role-logged-out" onclick="navigateTo('#/login')">Sign in</button>
+        <button class="btn btn-primary role-logged-in"    onclick="navigateTo('#/profile')">Go to profile →</button>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-title">Real API</div>
+        <div class="feature-desc">All data goes through <span class="mono">fetch()</span> calls to the Express REST API on <span class="mono">localhost:4000</span>.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🗄️</div>
+        <div class="feature-title">MySQL + Sequelize</div>
+        <div class="feature-desc">Users are persisted in a real MySQL database, auto-synced via Sequelize models.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👑</div>
+        <div class="feature-title">Role-Based Access</div>
+        <div class="feature-desc">Admin role unlocks the Users management page with full CRUD operations.</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:2rem">
+      <button class="btn btn-secondary btn-sm" onclick="checkApi()">🔌 Check API connection</button>
+      <div id="api-status" style="margin-top:0.75rem;font-size:0.8rem;color:var(--text-muted)"></div>
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register-page" class="page">
+    <div class="page-title">Create account</div>
+    <div class="page-subtitle">Already have one? <a href="#" onclick="navigateTo('#/login')">Sign in</a></div>
+    <div class="form-card">
+      <div class="two-col">
+        <div class="form-group">
+          <label>Title</label>
+          <select id="reg-title">
+            <option value="">—</option>
+            <option value="Mr">Mr</option>
+            <option value="Mrs">Mrs</option>
+            <option value="Ms">Ms</option>
+            <option value="Dr">Dr</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>First Name</label>
+          <input id="reg-first" placeholder="Jane" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input id="reg-last" placeholder="Doe" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input id="reg-email" type="email" placeholder="jane@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="reg-role">
+          <option value="User">User</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="reg-pw" type="password" placeholder="at least 6 characters" />
+        <div class="hint">Minimum 6 characters</div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password</label>
+        <input id="reg-conf" type="password" placeholder="repeat your password" />
+      </div>
+      <div id="reg-error" class="alert alert-danger" style="display:none"></div>
+      <button class="btn btn-primary btn-full" onclick="register()">Create account</button>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login-page" class="page">
+    <div class="page-title">Welcome back</div>
+    <div class="page-subtitle">No account? <a href="#" onclick="navigateTo('#/register')">Register</a></div>
+    <div class="form-card">
+      <div class="form-group">
+        <label>Email</label>
+        <input id="login-email" type="email" placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="login-pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()" />
+      </div>
+      <div id="login-error" class="alert alert-danger" style="display:none"></div>
+      <button class="btn btn-primary btn-full" onclick="login()">Sign in</button>
+      <p style="margin-top:1rem;font-size:0.8rem;color:var(--text-muted);text-align:center">
+        Make sure the backend is running on <span class="mono">localhost:4000</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="profile-page" class="page">
+    <div class="page-title">Profile</div>
+    <div id="profile-content"></div>
+  </section>
+
+  <!-- USERS (admin only) -->
+  <section id="users-page" class="page role-admin">
+    <div class="section-header">
+      <h2>Users</h2>
+      <button class="btn btn-primary btn-sm" onclick="openAddUser()">+ Add User</button>
+    </div>
+    <div id="users-table"></div>
+  </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
